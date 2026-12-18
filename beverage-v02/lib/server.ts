@@ -1,0 +1,4 @@
+import {createClient} from '@supabase/supabase-js';
+export function db(){return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.SUPABASE_SERVICE_ROLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false}})}
+export async function allowed(req:Request){const token=req.headers.get('authorization')?.replace(/^Bearer /i,'');if(!token||!process.env.MANAGER_EMAIL)return false;const {data,error}=await db().auth.getUser(token);return !error&&data.user?.email?.toLowerCase()===process.env.MANAGER_EMAIL.toLowerCase()&&!!data.user.email_confirmed_at;}
+export async function all(table:string){const out:any[]=[];for(let i=0;;i+=500){const {data,error}=await db().from(table).select('*').order(table==='mappings'?'clover_id':'id').range(i,i+499);if(error)throw Error(error.message);out.push(...data);if(data.length<500)return out;}}
