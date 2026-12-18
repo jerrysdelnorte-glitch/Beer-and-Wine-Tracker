@@ -1,0 +1,834 @@
+[
+  {
+    "name": "Soda",
+    "gross": 3119.97,
+    "net": 2678.4,
+    "quantity": 1253.0,
+    "discount": -441.57,
+    "refund": -2.11
+  },
+  {
+    "name": "Rochefort 10",
+    "gross": 2743.17,
+    "net": 2642.26,
+    "quantity": 183.0,
+    "discount": -100.91,
+    "refund": 0.0
+  },
+  {
+    "name": "Oyster City HOOTER BROWN",
+    "gross": 1072.5,
+    "net": 972.07,
+    "quantity": 196.0,
+    "discount": -100.43,
+    "refund": 0.0
+  },
+  {
+    "name": "Ology Sensory Overload",
+    "gross": 956.0,
+    "net": 905.69,
+    "quantity": 147.0,
+    "discount": -50.31,
+    "refund": 0.0
+  },
+  {
+    "name": "Yuengling Trad. Lager",
+    "gross": 636.57,
+    "net": 575.14,
+    "quantity": 170.0,
+    "discount": -61.43,
+    "refund": 0.0
+  },
+  {
+    "name": "Coors Light",
+    "gross": 526.0,
+    "net": 497.93,
+    "quantity": 110.0,
+    "discount": -28.07,
+    "refund": 0.0
+  },
+  {
+    "name": "Miller High Life",
+    "gross": 566.37,
+    "net": 489.81,
+    "quantity": 203.0,
+    "discount": -76.56,
+    "refund": 0.0
+  },
+  {
+    "name": "Wine Club Pairing Ticket",
+    "gross": 620.0,
+    "net": 465.0,
+    "quantity": 16.0,
+    "discount": -155.0,
+    "refund": 0.0
+  },
+  {
+    "name": "CBB Shotgun Wedding Brown Ale",
+    "gross": 515.0,
+    "net": 447.31,
+    "quantity": 103.0,
+    "discount": -67.69,
+    "refund": 0.0
+  },
+  {
+    "name": "Ayinger Oktober Fest-Marzen",
+    "gross": 525.84,
+    "net": 427.71,
+    "quantity": 56.0,
+    "discount": -98.13,
+    "refund": 0.0
+  },
+  {
+    "name": "Weihenstephaner Helles",
+    "gross": 522.0,
+    "net": 412.88,
+    "quantity": 87.0,
+    "discount": -109.12,
+    "refund": 0.0
+  },
+  {
+    "name": "PROOF 850",
+    "gross": 410.97,
+    "net": 394.73,
+    "quantity": 103.0,
+    "discount": -16.24,
+    "refund": 0.0
+  },
+  {
+    "name": "Sullivan's Black Marble Stout",
+    "gross": 459.5,
+    "net": 390.9,
+    "quantity": 65.0,
+    "discount": -68.6,
+    "refund": 0.0
+  },
+  {
+    "name": "Bell's Two Hearted Ale",
+    "gross": 504.0,
+    "net": 384.52,
+    "quantity": 84.0,
+    "discount": -119.48,
+    "refund": 0.0
+  },
+  {
+    "name": "Ology Blended Auras",
+    "gross": 411.75,
+    "net": 370.71,
+    "quantity": 68.0,
+    "discount": -41.04,
+    "refund": 0.0
+  },
+  {
+    "name": "Dogfish Head 90 Minute IPA",
+    "gross": 454.0,
+    "net": 360.15,
+    "quantity": 67.0,
+    "discount": -89.65,
+    "refund": -4.2
+  },
+  {
+    "name": "Ayinger Celebrator",
+    "gross": 386.0,
+    "net": 327.21,
+    "quantity": 49.0,
+    "discount": -58.79,
+    "refund": 0.0
+  },
+  {
+    "name": "Old Speckled Hen",
+    "gross": 369.0,
+    "net": 326.1,
+    "quantity": 45.0,
+    "discount": -42.9,
+    "refund": 0.0
+  },
+  {
+    "name": "Red Stripe Beer",
+    "gross": 310.86,
+    "net": 293.73,
+    "quantity": 79.0,
+    "discount": -17.13,
+    "refund": 0.0
+  },
+  {
+    "name": "El Segundo Broken Skull IPA",
+    "gross": 312.0,
+    "net": 276.74,
+    "quantity": 39.0,
+    "discount": -35.26,
+    "refund": 0.0
+  },
+  {
+    "name": "La Chouffe",
+    "gross": 286.0,
+    "net": 262.27,
+    "quantity": 35.0,
+    "discount": -23.73,
+    "refund": 0.0
+  },
+  {
+    "name": "Old Rasputin",
+    "gross": 344.0,
+    "net": 259.24,
+    "quantity": 43.0,
+    "discount": -79.96,
+    "refund": -4.8
+  },
+  {
+    "name": "St. Bernardus Christmas Ale",
+    "gross": 322.0,
+    "net": 246.31,
+    "quantity": 28.0,
+    "discount": -75.69,
+    "refund": 0.0
+  },
+  {
+    "name": "North Coast Brother Thelonious Tripel",
+    "gross": 272.0,
+    "net": 240.86,
+    "quantity": 34.0,
+    "discount": -31.14,
+    "refund": 0.0
+  },
+  {
+    "name": "Premium Soda",
+    "gross": 294.0,
+    "net": 238.21,
+    "quantity": 84.0,
+    "discount": -55.79,
+    "refund": 0.0
+  },
+  {
+    "name": "Sullivan's Malting Red Ale",
+    "gross": 261.5,
+    "net": 237.78,
+    "quantity": 41.0,
+    "discount": -23.72,
+    "refund": -5.51
+  },
+  {
+    "name": "Nutrl Vodka Seltzer",
+    "gross": 245.0,
+    "net": 227.31,
+    "quantity": 49.0,
+    "discount": -17.69,
+    "refund": 0.0
+  },
+  {
+    "name": "Ology Daymark Pale Ale",
+    "gross": 255.0,
+    "net": 224.54,
+    "quantity": 51.0,
+    "discount": -30.46,
+    "refund": 0.0
+  },
+  {
+    "name": "Hitachino Nest Red Rice Ale",
+    "gross": 273.8,
+    "net": 219.57,
+    "quantity": 33.0,
+    "discount": -54.23,
+    "refund": 0.0
+  },
+  {
+    "name": "Kentucky Barrel Ale",
+    "gross": 237.0,
+    "net": 212.49,
+    "quantity": 28.0,
+    "discount": -24.51,
+    "refund": 0.0
+  },
+  {
+    "name": "Dr. Loosen Mosel Riesling Blue Slate Glass",
+    "gross": 231.0,
+    "net": 192.45,
+    "quantity": 21.0,
+    "discount": -38.55,
+    "refund": 0.0
+  },
+  {
+    "name": "Little Kings Cream Ale",
+    "gross": 221.0,
+    "net": 191.49,
+    "quantity": 77.0,
+    "discount": -29.51,
+    "refund": 0.0
+  },
+  {
+    "name": "Good Boy Vodka John Daly Iced Tea & Lemonade",
+    "gross": 216.0,
+    "net": 190.87,
+    "quantity": 36.0,
+    "discount": -25.13,
+    "refund": 0.0
+  },
+  {
+    "name": "Ace High Cider",
+    "gross": 186.77,
+    "net": 186.77,
+    "quantity": 35.0,
+    "discount": 0.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Stone IPA",
+    "gross": 222.0,
+    "net": 181.17,
+    "quantity": 37.0,
+    "discount": -40.83,
+    "refund": 0.0
+  },
+  {
+    "name": "Modelo Especial",
+    "gross": 186.5,
+    "net": 175.62,
+    "quantity": 53.0,
+    "discount": -10.88,
+    "refund": 0.0
+  },
+  {
+    "name": "Schlenkerla Marzen",
+    "gross": 200.0,
+    "net": 169.15,
+    "quantity": 20.0,
+    "discount": -30.85,
+    "refund": 0.0
+  },
+  {
+    "name": "Mini High Life (Pony)",
+    "gross": 176.7,
+    "net": 159.65,
+    "quantity": 95.0,
+    "discount": -17.05,
+    "refund": 0.0
+  },
+  {
+    "name": "Carlsberg Pilsner",
+    "gross": 196.0,
+    "net": 158.71,
+    "quantity": 49.0,
+    "discount": -37.29,
+    "refund": 0.0
+  },
+  {
+    "name": "Li Veli Salento Negroamaro Passamante Bottle",
+    "gross": 196.0,
+    "net": 157.86,
+    "quantity": 7.0,
+    "discount": -38.14,
+    "refund": 0.0
+  },
+  {
+    "name": "Parish Ghost in the Machine",
+    "gross": 184.0,
+    "net": 155.62,
+    "quantity": 23.0,
+    "discount": -28.38,
+    "refund": -6.79
+  },
+  {
+    "name": "Ology Vodka Soda",
+    "gross": 154.0,
+    "net": 154.0,
+    "quantity": 28.0,
+    "discount": 0.0,
+    "refund": 0.0
+  },
+  {
+    "name": "3 Daughters Awake Coffee Blonde",
+    "gross": 174.0,
+    "net": 152.4,
+    "quantity": 29.0,
+    "discount": -21.6,
+    "refund": 0.0
+  },
+  {
+    "name": "Narragansett Lager",
+    "gross": 174.0,
+    "net": 145.87,
+    "quantity": 50.0,
+    "discount": -28.13,
+    "refund": 0.0
+  },
+  {
+    "name": "Yuengling Black & Tan",
+    "gross": 171.8,
+    "net": 140.97,
+    "quantity": 48.0,
+    "discount": -30.83,
+    "refund": 0.0
+  },
+  {
+    "name": "Michelob Ultra",
+    "gross": 131.15,
+    "net": 127.33,
+    "quantity": 30.0,
+    "discount": -3.82,
+    "refund": 0.0
+  },
+  {
+    "name": "Hitachino Nest Awashizuku Sparkling Sake",
+    "gross": 165.0,
+    "net": 125.76,
+    "quantity": 11.0,
+    "discount": -39.24,
+    "refund": 0.0
+  },
+  {
+    "name": "Kyoto Matcha IPA",
+    "gross": 180.0,
+    "net": 123.36,
+    "quantity": 15.0,
+    "discount": -56.64,
+    "refund": 0.0
+  },
+  {
+    "name": "La Rioja Alta Vi\u00f1a Ardanza Reserva",
+    "gross": 150.0,
+    "net": 120.0,
+    "quantity": 2.0,
+    "discount": -30.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Saison Dupont",
+    "gross": 130.5,
+    "net": 115.07,
+    "quantity": 15.0,
+    "discount": -15.43,
+    "refund": 0.0
+  },
+  {
+    "name": "Dr. Loosen Mosel Riesling Blue Slate Bottle",
+    "gross": 150.0,
+    "net": 111.91,
+    "quantity": 5.0,
+    "discount": -38.09,
+    "refund": -25.45
+  },
+  {
+    "name": "Broadbent 10 Year Old Tawny Port Bottle",
+    "gross": 156.0,
+    "net": 108.72,
+    "quantity": 3.0,
+    "discount": -47.28,
+    "refund": 0.0
+  },
+  {
+    "name": "J. Portugal Ramos Reserva Bottle",
+    "gross": 125.0,
+    "net": 102.2,
+    "quantity": 5.0,
+    "discount": -22.8,
+    "refund": 0.0
+  },
+  {
+    "name": "Estrella Damm Daura",
+    "gross": 109.25,
+    "net": 97.06,
+    "quantity": 23.0,
+    "discount": -12.19,
+    "refund": 0.0
+  },
+  {
+    "name": "Leinenkugel Summer Shandy",
+    "gross": 100.0,
+    "net": 96.33,
+    "quantity": 20.0,
+    "discount": -3.67,
+    "refund": 0.0
+  },
+  {
+    "name": "De Dolle Oerbier",
+    "gross": 120.0,
+    "net": 96.0,
+    "quantity": 12.0,
+    "discount": -24.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Broadbent 10 Year Old Tawny Port Glass",
+    "gross": 143.0,
+    "net": 93.66,
+    "quantity": 11.0,
+    "discount": -49.34,
+    "refund": 0.0
+  },
+  {
+    "name": "Founders Porter",
+    "gross": 120.0,
+    "net": 92.61,
+    "quantity": 24.0,
+    "discount": -27.39,
+    "refund": 0.0
+  },
+  {
+    "name": "Birra Nazionale",
+    "gross": 123.5,
+    "net": 85.13,
+    "quantity": 17.0,
+    "discount": -38.37,
+    "refund": 0.0
+  },
+  {
+    "name": "Pabst Blue Ribbon (PBR)",
+    "gross": 96.0,
+    "net": 80.8,
+    "quantity": 24.0,
+    "discount": -15.2,
+    "refund": 0.0
+  },
+  {
+    "name": "Killians",
+    "gross": 80.0,
+    "net": 73.12,
+    "quantity": 20.0,
+    "discount": -6.88,
+    "refund": 0.0
+  },
+  {
+    "name": "Ology Spa Goggles",
+    "gross": 72.0,
+    "net": 72.0,
+    "quantity": 12.0,
+    "discount": 0.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Hitachino Nest Dai Dai IPA",
+    "gross": 88.0,
+    "net": 71.33,
+    "quantity": 11.0,
+    "discount": -16.67,
+    "refund": 0.0
+  },
+  {
+    "name": "Broadbent 20 Year Old Tawny Port Bottle",
+    "gross": 70.0,
+    "net": 70.0,
+    "quantity": 1.0,
+    "discount": 0.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Guinness Draught",
+    "gross": 77.0,
+    "net": 69.96,
+    "quantity": 14.0,
+    "discount": -7.04,
+    "refund": 0.0
+  },
+  {
+    "name": "Asahi Super Dry",
+    "gross": 84.0,
+    "net": 68.86,
+    "quantity": 21.0,
+    "discount": -15.14,
+    "refund": 0.0
+  },
+  {
+    "name": "Modelo Oro",
+    "gross": 81.0,
+    "net": 66.32,
+    "quantity": 24.0,
+    "discount": -14.68,
+    "refund": 0.0
+  },
+  {
+    "name": "Makku Rice Beer",
+    "gross": 78.0,
+    "net": 64.8,
+    "quantity": 13.0,
+    "discount": -13.2,
+    "refund": 0.0
+  },
+  {
+    "name": "Modelo Negra",
+    "gross": 65.0,
+    "net": 59.73,
+    "quantity": 17.0,
+    "discount": -5.27,
+    "refund": 0.0
+  },
+  {
+    "name": "Howard Park Great Southern Flint Rock Shiraz Glass",
+    "gross": 70.0,
+    "net": 58.8,
+    "quantity": 5.0,
+    "discount": -11.2,
+    "refund": 0.0
+  },
+  {
+    "name": "Cristom Pinot Noir Mt. Jefferson Cuv\u00e9e Willamette Valley (375ml)",
+    "gross": 72.0,
+    "net": 57.6,
+    "quantity": 2.0,
+    "discount": -14.4,
+    "refund": 0.0
+  },
+  {
+    "name": "Zuccardi Pol\u00edgonos San Pablo Cabernet Franc",
+    "gross": 100.0,
+    "net": 50.34,
+    "quantity": 2.0,
+    "discount": -49.66,
+    "refund": 0.0
+  },
+  {
+    "name": "Bodegas Portia Ribera del Duero Crianza Bottle",
+    "gross": 82.0,
+    "net": 49.2,
+    "quantity": 2.0,
+    "discount": -32.8,
+    "refund": 0.0
+  },
+  {
+    "name": "Hitachino Nest Nipponia",
+    "gross": 77.0,
+    "net": 48.42,
+    "quantity": 11.0,
+    "discount": -28.58,
+    "refund": 0.0
+  },
+  {
+    "name": "Zuccardi Poligonos Malbec Altamira",
+    "gross": 48.0,
+    "net": 48.0,
+    "quantity": 1.0,
+    "discount": 0.0,
+    "refund": 0.0
+  },
+  {
+    "name": "High Life Pony Case",
+    "gross": 60.0,
+    "net": 47.37,
+    "quantity": 4.0,
+    "discount": -12.63,
+    "refund": 0.0
+  },
+  {
+    "name": "Athletic Upside Dawn",
+    "gross": 68.0,
+    "net": 46.2,
+    "quantity": 17.0,
+    "discount": -21.8,
+    "refund": 0.0
+  },
+  {
+    "name": "Little Kings (24 pk)",
+    "gross": 70.0,
+    "net": 42.41,
+    "quantity": 2.0,
+    "discount": -27.59,
+    "refund": 0.0
+  },
+  {
+    "name": "Grayson Cellars Lot 11 Chardonnay Glass",
+    "gross": 50.0,
+    "net": 42.0,
+    "quantity": 5.0,
+    "discount": -8.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Grayson Cellars Lot 11 Chardonnay Bottle",
+    "gross": 66.0,
+    "net": 41.7,
+    "quantity": 3.0,
+    "discount": -24.3,
+    "refund": 0.0
+  },
+  {
+    "name": "wine sampler",
+    "gross": 40.0,
+    "net": 40.0,
+    "quantity": 2.0,
+    "discount": 0.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Grattamacco Bolgheri Rosso",
+    "gross": 104.0,
+    "net": 39.62,
+    "quantity": 2.0,
+    "discount": -64.38,
+    "refund": 0.0
+  },
+  {
+    "name": "Iron City Lager",
+    "gross": 48.0,
+    "net": 38.12,
+    "quantity": 12.0,
+    "discount": -9.88,
+    "refund": 0.0
+  },
+  {
+    "name": "J. Portugal Ramos Reserva Glass",
+    "gross": 40.0,
+    "net": 36.0,
+    "quantity": 4.0,
+    "discount": -4.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Pabst Light",
+    "gross": 45.0,
+    "net": 36.0,
+    "quantity": 15.0,
+    "discount": -9.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Sapporo Premium 22oz",
+    "gross": 49.0,
+    "net": 35.0,
+    "quantity": 7.0,
+    "discount": -14.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Howard Park Great Southern Flint Rock Shiraz Bottle",
+    "gross": 34.0,
+    "net": 34.0,
+    "quantity": 1.0,
+    "discount": 0.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Hitachino Nest White Ale",
+    "gross": 35.2,
+    "net": 28.16,
+    "quantity": 4.0,
+    "discount": -7.04,
+    "refund": 0.0
+  },
+  {
+    "name": "Bodegas Portia Ribera del Duero Crianza Glass",
+    "gross": 46.5,
+    "net": 27.9,
+    "quantity": 3.0,
+    "discount": -18.6,
+    "refund": 0.0
+  },
+  {
+    "name": "Graham Beck Game Reserve Pinotage",
+    "gross": 25.0,
+    "net": 25.0,
+    "quantity": 1.0,
+    "discount": 0.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Kanonkop Kadette Pinotage Stellenbosch Bottle",
+    "gross": 40.0,
+    "net": 24.0,
+    "quantity": 1.0,
+    "discount": -16.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Li Veli Salento Negroamaro Passamante Glass",
+    "gross": 24.0,
+    "net": 23.07,
+    "quantity": 2.0,
+    "discount": -0.93,
+    "refund": 0.0
+  },
+  {
+    "name": "Yalumba Eden Valley Viognier Bottle",
+    "gross": 38.0,
+    "net": 22.8,
+    "quantity": 1.0,
+    "discount": -15.2,
+    "refund": 0.0
+  },
+  {
+    "name": "Three Floyds Gumball Head",
+    "gross": 18.0,
+    "net": 15.6,
+    "quantity": 3.0,
+    "discount": -2.4,
+    "refund": 0.0
+  },
+  {
+    "name": "St Bernardus Abt12",
+    "gross": 14.0,
+    "net": 14.0,
+    "quantity": 1.0,
+    "discount": 0.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Founders Breakfast Stout",
+    "gross": 13.98,
+    "net": 13.98,
+    "quantity": 2.0,
+    "discount": 0.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Gulf Stream Graphic Hybrid IPA",
+    "gross": 12.0,
+    "net": 12.0,
+    "quantity": 2.0,
+    "discount": 0.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Yalumba Eden Valley Viognier Glass",
+    "gross": 15.0,
+    "net": 9.0,
+    "quantity": 1.0,
+    "discount": -6.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Stiegl Goldbrau",
+    "gross": 14.0,
+    "net": 8.4,
+    "quantity": 2.0,
+    "discount": -5.6,
+    "refund": 0.0
+  },
+  {
+    "name": "Bell's Oberon Ale",
+    "gross": 10.0,
+    "net": 8.0,
+    "quantity": 2.0,
+    "discount": -2.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Aia Vecchia Lagone Toscana IGT Glass",
+    "gross": 12.0,
+    "net": 7.2,
+    "quantity": 1.0,
+    "discount": -4.8,
+    "refund": 0.0
+  },
+  {
+    "name": "Guinness Extra Stout",
+    "gross": 4.65,
+    "net": 4.18,
+    "quantity": 1.0,
+    "discount": -0.47,
+    "refund": 0.0
+  },
+  {
+    "name": "Broadbent Vinho Verde Rose Glass",
+    "gross": 10.0,
+    "net": 0.0,
+    "quantity": 1.0,
+    "discount": -10.0,
+    "refund": 0.0
+  },
+  {
+    "name": "Valle Seco Vino de Mi Prima Vera",
+    "gross": 35.0,
+    "net": 0.0,
+    "quantity": 1.0,
+    "discount": -35.0,
+    "refund": 0.0
+  }
+]
