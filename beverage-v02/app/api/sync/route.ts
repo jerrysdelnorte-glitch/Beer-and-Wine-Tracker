@@ -15,4 +15,38 @@ async function cloverFetch(url:string){
   throw Error('Clover rate limit');
 }
 async function list(path:string,params:string[]=[]){const rows:any[]=[];for(let offset=0;;offset+=100){const q=new URLSearchParams();for(const p of params){const i=p.indexOf('=');q.append(p.slice(0,i),p.slice(i+1));}q.set('limit','100');q.set('offset',String(offset));const r=await cloverFetch(`https://api.clover.com/v3/merchants/${encodeURIComponent(process.env.CLOVER_MERCHANT_ID!)}/${path}?${q}`);if(!r.ok)throw Error(`Clover ${path.split('/')[0]} HTTP ${r.status}`);const j=await r.json();if(!Array.isArray(j.elements))throw Error('Unexpected Clover response');rows.push(...j.elements);if(j.elements.length<100)return rows;}}
-export async function POST(req:Request){if(!await allowed(req))return Response.json({error:'Unauthorized'},{status:401});try{if(!process.env.CLOVER_API_TOKEN||!process.env.CLOVER_MERCHANT_ID)throw Error('Configure Clover credentials');const {from,to}=await req.json();const start=Date.parse(from),end=Date.parse(to);if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||end-start>8*86400000)throw Error('Choose a period of up to 8 days');const categories=await list('categories');const map=new Map<string,string>();const found:string[]=[];for(const c of categories){const name=String(c.name).trim().toLowerCase();if(!['beer','wine','beer/wine'].includes(name))continue;const items=await list(`categories/${encodeURIComponent(c.id)}/items`);found.push(`${c.name}: ${items.length} items`);for(const item of items)if(item.id)map.set(item.id,name==='beer'?'Beer':name==='wine'?'Wine':'Beer/Wine');}if(!map.size)throw Error(`No Beer or Wine items found. Categories returned (${categories.length}): ${categories.map(c=>String(c.name)).join(', ')||'none'}. Matching category counts: ${found.join(', ')||'none'}`);const orders=await list('orders',[`filter=createdTime>=${start}`,`filter=createdTime<${end}`,'expand=payments,lineItems']);const states:Record<string,number>={}, results:Record<string,number>={};let lineCount=0,matched=0,successfulOrders=0,fullyCovered=0,missingTotals=0,refundOrders=0;for(const o of orders){const state=String(o.paymentState??'missing');states[state]=(states[state]||0)+1;const payments=o.payments?.elements;const lines=o.lineItems?.elements;if(!Array.isArray(payments)||!Array.isArray(lines))throw Error('Clover did not return expanded payments or lineItems; no sales imported');lineCount+=lines.length;matched+=lines.filter(l=>map.has(l.item?.id)).length;for(const p of payments){const result=String(p.result??'missing');results[result]=(results[result]||0)+1;}const successful=payments.filter(p=>p.result==='SUCCESS');if(successful.length)successfulOrders++;if(payments.some(p=>p.refunds?.elements?.length))refundOrders++;if(typeof o.total!=='number')missingTotals++;else if(successful.length&&successful.reduce((sum,p)=>sum+Number(p.amount||0),0)>=o.total)fullyCovered++;}const count=0;const detail=`Diagnostic only (no sales imported); ${from} to ${to}; beverage products=${map.size}; orders=${orders.length}; payment states=${JSON.stringify(states)}; payment results=${JSON.stringify(results)}; orders with successful payments=${successfulOrders}; orders with successful payment amounts covering total=${fullyCovered}; missing order totals=${missingTotals}; orders with refunds=${refundOrders}; line items=${lineCount}; matching beverage items=${matched}`;const {error:logError}=await db().from('sync_runs').insert({detail});if(logError)throw Error(logError.message);return Response.json({count,detail});}catch(e){return Response.json({error:e instanceof Error?e.message:'Sync failed'},{status:400});}}
+export async function POST(req:Request){
+  if(!await allowed(req))return Response.json({error:'Unauthorized'},{status:401});
+  try{
+    if(!process.env.CLOVER_API_TOKEN||!process.env.CLOVER_MERCHANT_ID)throw Error('Configure Clover credentials');
+    const {from,to}=await req.json();const start=Date.parse(from),end=Date.parse(to);
+    if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||end-start>8*86400000)throw Error('Choose a period of up to 8 days');
+    const categories=await list('categories');const map=new Map<string,string>();
+    for(const c of categories){const name=String(c.name).trim().toLowerCase();if(!['beer','wine','beer/wine'].includes(name))continue;for(const item of await list(`categories/${encodeURIComponent(c.id)}/items`))if(item.id)map.set(item.id,name==='beer'?'Beer':name==='wine'?'Wine':'Beer/Wine');}
+    if(!map.size)throw Error('No Beer or Wine items found');
+    const orders=await list('orders',[`filter=createdTime>=${start}`,`filter=createdTime<${end}`,'expand=payments,lineItems']);
+    const rows=new Map<string,any>();let paid=0,skipped=0,lineCount=0,matched=0;
+    for(const o of orders){
+      const payments=o.payments?.elements,lines=o.lineItems?.elements;
+      if(!Array.isArray(payments)||!Array.isArray(lines))throw Error('Missing expanded order data; no sales imported');
+      lineCount+=lines.length;
+      const beverage=lines.filter((l:any)=>map.has(l.item?.id));matched+=beverage.length;
+      const successful=payments.filter((p:any)=>p.result==='SUCCESS');
+      if(o.paymentState!=='PAID'||!successful.length||!Number.isFinite(o.total)||successful.some((p:any)=>!Number.isFinite(p.amount))||successful.reduce((s:number,p:any)=>s+p.amount,0)<o.total){skipped++;continue;}
+      paid++;
+      for(const l of beverage){
+        if(!l.id||!Number.isFinite(l.price)||!Number.isFinite(o.createdTime))throw Error('Missing sale ID, price or date; no sales imported');
+        const review=['Pending Clover report reconciliation (discounts, refunds and quantities)'];
+        if(o.discounts?.elements?.length||l.discounts?.elements?.length)review.push('Discount');
+        if(payments.some((p:any)=>p.refunds?.elements?.length)||l.refunded||l.exchanged)review.push('Return/refund/exchange');
+        if(l.unitQty!=null&&l.unitQty!==1000)review.push('Nonstandard quantity');
+        rows.set(l.id,{id:l.id,date:new Date(o.createdTime).toISOString(),clover_id:l.item.id,name:l.name||l.item.id,category:map.get(l.item.id),quantity:1,revenue:l.price/100,review:review.join('; ')});
+      }
+    }
+    const count=rows.size;
+    if(count){const {error}=await db().from('sales').upsert([...rows.values()],{onConflict:'id'});if(error)throw Error(error.message);}
+    const detail=`Imported ${count} candidate lines; ${from} to ${to}; beverage products=${map.size}; orders=${orders.length}; verified paid orders=${paid}; skipped orders=${skipped}; line items=${lineCount}; matching beverage items=${matched}; staged revenue=${([...rows.values()].reduce((s,r)=>s+r.revenue,0)).toFixed(2)}; all candidates require reconciliation`;
+    const {error:logError}=await db().from('sync_runs').insert({detail});if(logError)throw Error(`Sales upsert completed but log failed: ${logError.message}`);
+    return Response.json({count,detail});
+  }catch(e){return Response.json({error:e instanceof Error?e.message:'Sync failed'},{status:400});}
+}
