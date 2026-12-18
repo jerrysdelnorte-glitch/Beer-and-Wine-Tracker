@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {parsePurchases} from '../lib/purchases.mjs';
+test('wine quantity inferred and stable id',()=>{const rows=[['Invoice #','Invoice Date','Item #','Description','Size','Net Unit Price','Extended Price'],['A','7/8/2025','1','Wine','750ML','$16.67','$100.02']];const [r]=parsePurchases(rows,'wine');assert.equal(r.units,6);assert.equal(r.review,'');assert.equal(r.id,parsePurchases(rows,'wine')[0].id)});
