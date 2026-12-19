@@ -1,5 +1,5 @@
 import {createSign} from 'node:crypto';
-const sources={beer:['1eNv-OBJB4SxKA1CIRqhBOBkuMFyiDCna53wE6ppqRos',"'Invoice Lines'!A1:Q10001"],wine:['1r1NZ8GU_SBVL7yMNKc28Y3oBPBgCBK_Vc7gOSGbzcT4',"'Combined Invoices'!A1:N10001"]};
+const sources={beer:['1eNv-OBJB4SxKA1CIRqhBOBkuMFyiDCna53wE6ppqRos',"'Invoice Lines'!A1:Q10001"],wine:['1r1NZ8GU_SBVL7yMNKc28Y3oBPBgCBK_Vc7gOSGbzcT4',"'Master'!A1:O10001"]};
 const b64=(x:object)=>Buffer.from(JSON.stringify(x)).toString('base64url');
 export async function sheetRows(kind:'beer'|'wine'){
  const email=process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL, key=process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g,'\n');
