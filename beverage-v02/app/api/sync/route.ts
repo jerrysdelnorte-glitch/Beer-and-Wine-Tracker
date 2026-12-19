@@ -25,10 +25,17 @@ export async function POST(req:Request){
     for(const c of categories){const name=String(c.name).trim().toLowerCase();if(!['beer','wine','beer/wine'].includes(name))continue;for(const item of await list(`categories/${encodeURIComponent(c.id)}/items`))if(item.id)map.set(item.id,name==='beer'?'Beer':name==='wine'?'Wine':'Beer/Wine');}
     if(!map.size)throw Error('No Beer or Wine items found');
     const orders=await list('orders',[`filter=createdTime>=${start}`,`filter=createdTime<${end}`,'expand=payments,lineItems']);
-    const rows=new Map<string,any>();let paid=0,skipped=0,lineCount=0,matched=0;
+    const rows=new Map<string,any>();let paid=0,skipped=0,lineCount=0,matched=0,fallbacks=0;
     for(const o of orders){
-      const payments=o.payments?.elements,lines=o.lineItems?.elements;
-      if(!Array.isArray(payments)||!Array.isArray(lines))throw Error('Missing expanded order data; no sales imported');
+      // Open/unpaid orders can lack expanded collections; only paid orders qualify.
+      if(o.paymentState!=='PAID'){skipped++;continue;}
+      if(!o.id)throw Error('Paid Clover order missing ID; no sales imported');
+      const path=`orders/${encodeURIComponent(o.id)}`;
+      let payments=o.payments?.elements,lines=o.lineItems?.elements;
+      if(!Array.isArray(payments)||o.payments?.next){payments=await list(`${path}/payments`);fallbacks++;}
+      if(!Array.isArray(lines)||o.lineItems?.next){lines=await list(`${path}/line_items`);fallbacks++;}
+      if(!payments.length)throw Error(`Paid order ${o.id} has no payments; no sales imported`);
+      if(!lines.length&&o.total>0)throw Error(`Paid order ${o.id} has no line items; no sales imported`);
       lineCount+=lines.length;
       const beverage=lines.filter((l:any)=>map.has(l.item?.id));matched+=beverage.length;
       const successful=payments.filter((p:any)=>p.result==='SUCCESS');
@@ -45,7 +52,7 @@ export async function POST(req:Request){
     }
     const count=rows.size;
     if(count){const {error}=await db().from('sales').upsert([...rows.values()],{onConflict:'id'});if(error)throw Error(error.message);}
-    const detail=`Imported ${count} candidate lines; ${from} to ${to}; beverage products=${map.size}; orders=${orders.length}; verified paid orders=${paid}; skipped orders=${skipped}; line items=${lineCount}; matching beverage items=${matched}; staged revenue=${([...rows.values()].reduce((s,r)=>s+r.revenue,0)).toFixed(2)}; all candidates require reconciliation`;
+    const detail=`Imported ${count} candidate lines; ${from} to ${to}; beverage products=${map.size}; orders=${orders.length}; verified paid orders=${paid}; fallback requests=${fallbacks}; skipped orders=${skipped}; line items=${lineCount}; matching beverage items=${matched}; staged revenue=${([...rows.values()].reduce((s,r)=>s+r.revenue,0)).toFixed(2)}; all candidates require reconciliation`;
     const {error:logError}=await db().from('sync_runs').insert({detail});if(logError)throw Error(`Sales upsert completed but log failed: ${logError.message}`);
     return Response.json({count,detail});
   }catch(e){return Response.json({error:e instanceof Error?e.message:'Sync failed'},{status:400});}
