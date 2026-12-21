@@ -50,7 +50,7 @@ export async function POST(req:Request){
         const refunds:any[]=[];
         for(const p of successful){if(!p.id)throw Error('Missing payment ID');if(!Array.isArray(p.refunds?.elements)||p.refunds?.next)throw Error('Refund collection not expanded');refunds.push(...p.refunds.elements);}
         const lineDiscounts:any[][]=[];
-        for(const l of lines){if(!l.id)throw Error('Missing line ID');lineDiscounts.push(Array.isArray(l.discounts?.elements)&&!l.discounts?.next?l.discounts.elements:(()=>{throw Error('Line discounts not expanded')})());}
+        for(const l of lines){if(!l.id)throw Error('Missing line ID');lineDiscounts.push(Array.isArray(l.discounts?.elements)&&!l.discounts?.next?l.discounts.elements:await list(`${path}/line_items/${encodeURIComponent(l.id)}/discounts`));}
         review=reconcile(o,lines,payments,discounts,refunds,lineDiscounts);
       }catch(e){review='Pending: reconciliation evidence unavailable ('+(e instanceof Error?e.message:'request failed')+')';}
       for(const l of beverage){
