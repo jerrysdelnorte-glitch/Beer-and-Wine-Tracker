@@ -1,4 +1,5 @@
 import {allowed,db} from '../../../lib/server';
+import {reconcile} from '../../../lib/reconcile.mjs';
 export const maxDuration=60;
 const sleep=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
 async function cloverFetch(url:string){
@@ -24,7 +25,7 @@ export async function POST(req:Request){
     const categories=await list('categories');const map=new Map<string,string>();
     for(const c of categories){const name=String(c.name).trim().toLowerCase();if(!['beer','wine','beer/wine'].includes(name))continue;for(const item of await list(`categories/${encodeURIComponent(c.id)}/items`))if(item.id)map.set(item.id,name==='beer'?'Beer':name==='wine'?'Wine':'Beer/Wine');}
     if(!map.size)throw Error('No Beer or Wine items found');
-    const orders=await list('orders',[`filter=createdTime>=${start}`,`filter=createdTime<${end}`,'expand=payments,lineItems']);
+    const orders=await list('orders',[`filter=createdTime>=${start}`,`filter=createdTime<${end}`,'expand=payments,lineItems,lineItems.discounts,lineItems.modifications,discounts,payments.refunds']);
     const rows=new Map<string,any>();let paid=0,skipped=0,lineCount=0,matched=0,fallbacks=0;
     for(const o of orders){
       // Open/unpaid orders can lack expanded collections; only paid orders qualify.
@@ -41,18 +42,25 @@ export async function POST(req:Request){
       const successful=payments.filter((p:any)=>p.result==='SUCCESS');
       if(o.paymentState!=='PAID'||!successful.length||!Number.isFinite(o.total)||successful.some((p:any)=>!Number.isFinite(p.amount))||successful.reduce((s:number,p:any)=>s+p.amount,0)<o.total){skipped++;continue;}
       paid++;
+      if(!beverage.length)continue;
+      // Explicitly retrieve evidence; missing collections must never imply zero discounts/refunds.
+      let review:string;
+      try{
+        const discounts=Array.isArray(o.discounts?.elements)&&!o.discounts?.next?o.discounts.elements:await list(`${path}/discounts`);
+        const refunds:any[]=[];
+        for(const p of successful){if(!p.id)throw Error('Missing payment ID');if(!Array.isArray(p.refunds?.elements)||p.refunds?.next)throw Error('Refund collection not expanded');refunds.push(...p.refunds.elements);}
+        const lineDiscounts:any[][]=[];
+        for(const l of lines){if(!l.id)throw Error('Missing line ID');lineDiscounts.push(Array.isArray(l.discounts?.elements)&&!l.discounts?.next?l.discounts.elements:(()=>{throw Error('Line discounts not expanded')})());}
+        review=reconcile(o,lines,payments,discounts,refunds,lineDiscounts);
+      }catch(e){review='Pending: reconciliation evidence unavailable ('+(e instanceof Error?e.message:'request failed')+')';}
       for(const l of beverage){
         if(!l.id||!Number.isFinite(l.price)||!Number.isFinite(o.createdTime))throw Error('Missing sale ID, price or date; no sales imported');
-        const review=['Pending Clover report reconciliation (discounts, refunds and quantities)'];
-        if(o.discounts?.elements?.length||l.discounts?.elements?.length)review.push('Discount');
-        if(payments.some((p:any)=>p.refunds?.elements?.length)||l.refunded||l.exchanged)review.push('Return/refund/exchange');
-        if(l.unitQty!=null&&l.unitQty!==1000)review.push('Nonstandard quantity');
-        rows.set(l.id,{id:l.id,date:new Date(o.createdTime).toISOString(),clover_id:l.item.id,name:l.name||l.item.id,category:map.get(l.item.id),quantity:1,revenue:l.price/100,review:review.join('; ')});
+        rows.set(l.id,{id:l.id,date:new Date(o.createdTime).toISOString(),clover_id:l.item.id,name:l.name||l.item.id,category:map.get(l.item.id),quantity:1,revenue:l.price/100,review});
       }
     }
     const count=rows.size;
     if(count){const {error}=await db().from('sales').upsert([...rows.values()],{onConflict:'id'});if(error)throw Error(error.message);}
-    const detail=`Imported ${count} candidate lines; ${from} to ${to}; beverage products=${map.size}; orders=${orders.length}; verified paid orders=${paid}; fallback requests=${fallbacks}; skipped orders=${skipped}; line items=${lineCount}; matching beverage items=${matched}; staged revenue=${([...rows.values()].reduce((s,r)=>s+r.revenue,0)).toFixed(2)}; all candidates require reconciliation`;
+    const detail=`Imported ${count} candidate lines; ${from} to ${to}; beverage products=${map.size}; orders=${orders.length}; verified paid orders=${paid}; fallback requests=${fallbacks}; skipped orders=${skipped}; line items=${lineCount}; matching beverage items=${matched}; staged revenue=${([...rows.values()].reduce((s,r)=>s+r.revenue,0)).toFixed(2)}; ${[...rows.values()].filter(r=>!r.review).length} verified; ${[...rows.values()].filter(r=>r.review).length} pending`;
     const {error:logError}=await db().from('sync_runs').insert({detail});if(logError)throw Error(`Sales upsert completed but log failed: ${logError.message}`);
     return Response.json({count,detail});
   }catch(e){return Response.json({error:e instanceof Error?e.message:'Sync failed'},{status:400});}
