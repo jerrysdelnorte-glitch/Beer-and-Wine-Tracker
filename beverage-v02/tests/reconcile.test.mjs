@@ -6,3 +6,6 @@ test('refund',()=>assert.match(reconcile(o,l,p,[],[{}],[[]]),/Refund/));
 test('quantity',()=>assert.match(reconcile(o,[{price:1000,unitQty:2000}],p,[],[],[[]]),/Quantity/));
 test('missing tax',()=>assert.match(reconcile(o,l,[{result:'SUCCESS',amount:1070}],[],[],[[]]),/Pending/));
 test('total mismatch',()=>assert.match(reconcile({...o,total:1080},l,p,[],[],[[]]),/differ/));
+
+test('balanced but missing discounts remain pending',()=>assert.match(reconcile(o,l,p,null,[],[null]),/totals balance/));
+test('missing discounts and unequal totals',()=>assert.match(reconcile({...o,total:1080},l,p,null,[],[null]),/differ/));

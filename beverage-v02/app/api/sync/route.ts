@@ -15,7 +15,7 @@ async function cloverFetch(url:string){
   }
   throw Error('Clover rate limit');
 }
-async function list(path:string,params:string[]=[]){const rows:any[]=[];for(let offset=0;;offset+=100){const q=new URLSearchParams();for(const p of params){const i=p.indexOf('=');q.append(p.slice(0,i),p.slice(i+1));}q.set('limit','100');q.set('offset',String(offset));const r=await cloverFetch(`https://api.clover.com/v3/merchants/${encodeURIComponent(process.env.CLOVER_MERCHANT_ID!)}/${path}?${q}`);if(!r.ok)throw Error(`Clover ${path.split('/')[0]} HTTP ${r.status}`);const j=await r.json();if(!Array.isArray(j.elements))throw Error('Unexpected Clover response');rows.push(...j.elements);if(j.elements.length<100)return rows;}}
+async function list(path:string,params:string[]=[]){const rows:any[]=[];for(let offset=0;;offset+=100){const q=new URLSearchParams();for(const p of params){const i=p.indexOf('=');q.append(p.slice(0,i),p.slice(i+1));}q.set('limit','100');q.set('offset',String(offset));const r=await cloverFetch(`https://api.clover.com/v3/merchants/${encodeURIComponent(process.env.CLOVER_MERCHANT_ID!)}/${path}?${q}`);if(!r.ok)throw Error(`Clover GET /v3/merchants/{merchant}/${path} HTTP ${r.status}`);const j=await r.json();if(!Array.isArray(j.elements))throw Error('Unexpected Clover response');rows.push(...j.elements);if(j.elements.length<100)return rows;}}
 export async function POST(req:Request){
   if(!await allowed(req))return Response.json({error:'Unauthorized'},{status:401});
   try{
@@ -46,12 +46,14 @@ export async function POST(req:Request){
       // Explicitly retrieve evidence; missing collections must never imply zero discounts/refunds.
       let review:string;
       try{
-        const discounts=Array.isArray(o.discounts?.elements)&&!o.discounts?.next?o.discounts.elements:await list(`${path}/discounts`);
+        // Avoid the nested discount collection endpoint that returned HTTP 405.
+        // Use expanded collections when present and verify the whole order arithmetic.
+        const discounts=Array.isArray(o.discounts?.elements)&&!o.discounts?.next?o.discounts.elements:null;
         const refunds:any[]=[];
         for(const p of successful){if(!p.id)throw Error('Missing payment ID');if(!Array.isArray(p.refunds?.elements)||p.refunds?.next)throw Error('Refund collection not expanded');refunds.push(...p.refunds.elements);}
-        const lineDiscounts:any[][]=[];
-        for(const l of lines){if(!l.id)throw Error('Missing line ID');lineDiscounts.push(Array.isArray(l.discounts?.elements)&&!l.discounts?.next?l.discounts.elements:await list(`${path}/line_items/${encodeURIComponent(l.id)}/discounts`));}
+        const lineDiscounts=lines.map((l:any)=>Array.isArray(l.discounts?.elements)&&!l.discounts?.next?l.discounts.elements:null);
         review=reconcile(o,lines,payments,discounts,refunds,lineDiscounts);
+
       }catch(e){review='Pending: reconciliation evidence unavailable ('+(e instanceof Error?e.message:'request failed')+')';}
       for(const l of beverage){
         if(!l.id||!Number.isFinite(l.price)||!Number.isFinite(o.createdTime))throw Error('Missing sale ID, price or date; no sales imported');
@@ -60,7 +62,7 @@ export async function POST(req:Request){
     }
     const count=rows.size;
     if(count){const {error}=await db().from('sales').upsert([...rows.values()],{onConflict:'id'});if(error)throw Error(error.message);}
-    const detail=`Imported ${count} candidate lines; ${from} to ${to}; beverage products=${map.size}; orders=${orders.length}; verified paid orders=${paid}; fallback requests=${fallbacks}; skipped orders=${skipped}; line items=${lineCount}; matching beverage items=${matched}; staged revenue=${([...rows.values()].reduce((s,r)=>s+r.revenue,0)).toFixed(2)}; ${[...rows.values()].filter(r=>!r.review).length} verified; ${[...rows.values()].filter(r=>r.review).length} pending`;
+    const detail=`Imported ${count} candidate lines; ${from} to ${to}; beverage products=${map.size}; orders=${orders.length}; verified paid orders=${paid}; fallback requests=${fallbacks}; skipped orders=${skipped}; line items=${lineCount}; matching beverage items=${matched}; staged revenue=${([...rows.values()].reduce((s,r)=>s+r.revenue,0)).toFixed(2)}; ${[...rows.values()].filter(r=>!r.review).length} verified; ${[...rows.values()].filter(r=>r.review).length} pending; importer=v0.12`;
     const {error:logError}=await db().from('sync_runs').insert({detail});if(logError)throw Error(`Sales upsert completed but log failed: ${logError.message}`);
     return Response.json({count,detail});
   }catch(e){return Response.json({error:e instanceof Error?e.message:'Sync failed'},{status:400});}
