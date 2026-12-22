@@ -1,5 +1,5 @@
 import {allowed,db} from '../../../lib/server';
-import {reconcile} from '../../../lib/reconcile.mjs';
+import {netSales} from '../../../lib/net-sales.mjs';
 export const maxDuration=60;
 const sleep=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
 async function cloverFetch(url:string){
@@ -43,26 +43,16 @@ export async function POST(req:Request){
       if(o.paymentState!=='PAID'||!successful.length||!Number.isFinite(o.total)||successful.some((p:any)=>!Number.isFinite(p.amount))||successful.reduce((s:number,p:any)=>s+p.amount,0)<o.total){skipped++;continue;}
       paid++;
       if(!beverage.length)continue;
-      // Explicitly retrieve evidence; missing collections must never imply zero discounts/refunds.
-      let review:string;
-      try{
-        // Avoid the nested discount collection endpoint that returned HTTP 405.
-        // Use expanded collections when present and verify the whole order arithmetic.
-        const discounts=Array.isArray(o.discounts?.elements)&&!o.discounts?.next?o.discounts.elements:null;
-        const refunds:any[]=[];
-        for(const p of successful){if(!p.id)throw Error('Missing payment ID');if(!Array.isArray(p.refunds?.elements)||p.refunds?.next)throw Error('Refund collection not expanded');refunds.push(...p.refunds.elements);}
-        const lineDiscounts=lines.map((l:any)=>Array.isArray(l.discounts?.elements)&&!l.discounts?.next?l.discounts.elements:null);
-        review=reconcile(o,lines,payments,discounts,refunds,lineDiscounts);
-
-      }catch(e){review='Pending: reconciliation evidence unavailable ('+(e instanceof Error?e.message:'request failed')+')';}
+      const amounts=netSales(o,lines,payments);
       for(const l of beverage){
         if(!l.id||!Number.isFinite(l.price)||!Number.isFinite(o.createdTime))throw Error('Missing sale ID, price or date; no sales imported');
-        rows.set(l.id,{id:l.id,date:new Date(o.createdTime).toISOString(),clover_id:l.item.id,name:l.name||l.item.id,category:map.get(l.item.id),quantity:1,revenue:l.price/100,review});
+        const amount=amounts[lines.indexOf(l)];
+        rows.set(l.id,{id:l.id,date:new Date(o.createdTime).toISOString(),clover_id:l.item.id,name:l.name||l.item.id,category:map.get(l.item.id),quantity:1,revenue:amount.net/100,gross_revenue:amount.gross/100,discount_amount:amount.discount/100,refund_amount:amount.refund/100,review:amount.note});
       }
     }
     const count=rows.size;
     if(count){const {error}=await db().from('sales').upsert([...rows.values()],{onConflict:'id'});if(error)throw Error(error.message);}
-    const detail=`Imported ${count} candidate lines; ${from} to ${to}; beverage products=${map.size}; orders=${orders.length}; verified paid orders=${paid}; fallback requests=${fallbacks}; skipped orders=${skipped}; line items=${lineCount}; matching beverage items=${matched}; staged revenue=${([...rows.values()].reduce((s,r)=>s+r.revenue,0)).toFixed(2)}; ${[...rows.values()].filter(r=>!r.review).length} verified; ${[...rows.values()].filter(r=>r.review).length} pending; importer=v0.12`;
+    const detail=`Imported ${count} candidate lines; ${from} to ${to}; beverage products=${map.size}; orders=${orders.length}; verified paid orders=${paid}; fallback requests=${fallbacks}; skipped orders=${skipped}; line items=${lineCount}; matching beverage items=${matched}; staged revenue=${([...rows.values()].reduce((s,r)=>s+r.revenue,0)).toFixed(2)}; ${[...rows.values()].filter(r=>!r.review).length} verified; ${[...rows.values()].filter(r=>r.review).length} pending; importer=v0.13`;
     const {error:logError}=await db().from('sync_runs').insert({detail});if(logError)throw Error(`Sales upsert completed but log failed: ${logError.message}`);
     return Response.json({count,detail});
   }catch(e){return Response.json({error:e instanceof Error?e.message:'Sync failed'},{status:400});}
